@@ -1,0 +1,11 @@
+node_modules/
+dist/
+target/
+.env*
+!.env.example
+!.env.*.example
+*.log
+*.zip
+*.pem
+*.key
+*tfstate*
