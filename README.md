@@ -1,28 +1,93 @@
+<div align="center">
+
 # 3RN Ativos
 
-Sistema de gestão patrimonial: cadastro e controle de ativos, usuários com perfis de acesso e termos de responsabilidade com assinatura digital via ZapSign.
+**API de gestão patrimonial com termos de responsabilidade assinados digitalmente**
 
-## Stack
-- React + Vite
-- Node.js + Express
-- PostgreSQL
-- JWT + bcrypt
-- Vitest + Supertest
-- Docker Compose
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL_16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white)
+
+</div>
+
+---
+
+## Sobre
+
+Backend em PostgreSQL próprio para o sistema de patrimônio do Grupo 3RN, evolução da versão em Supabase ([almoxarifado-ti](https://github.com/teisheX/almoxarifado-ti)). Controla quem está com qual equipamento, onde ele está e o termo que a pessoa assinou.
 
 ## Funcionalidades
-- Autenticação com perfis admin, supervisor e leitor
-- Gestão de itens por categoria, marca e localização
-- Termos de responsabilidade com integração ZapSign e webhook
-- Trilha de auditoria
+
+| | |
+|:--|:--|
+| 💻 **Ativos** | Patrimônio, número de série, categoria, marca, localização e status |
+| 👥 **Perfis de acesso** | `admin`, `supervisor` e `leitor` |
+| ✍️ **Termos** | Termo de responsabilidade com assinatura via ZapSign e retorno por webhook |
+| 🧾 **Auditoria** | Registro de ações e de logins |
+| 📊 **Dashboard** | Indicadores do patrimônio |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    FE["React + Vite"] -->|REST + JWT| API["Express"]
+    API --> PG[("PostgreSQL 16")]
+    API --> ZS["ZapSign"]
+    ZS -->|webhook| API
+```
+
+## Endpoints
+
+| Prefixo | Responsabilidade |
+|:--|:--|
+| `/api/auth` | Login e usuário autenticado |
+| `/api/ativos` | Gestão de ativos |
+| `/api/usuarios` | Gestão de usuários |
+| `/api/cadastros` | Categorias, marcas e localizações |
+| `/api/termos` | Termos de responsabilidade |
+| `/api/webhooks` | Retorno da ZapSign |
+| `/api/auditoria` | Trilha de auditoria |
+| `/api/dashboard` | Indicadores |
 
 ## Como rodar
+
 ```bash
-export POSTGRES_PASSWORD=escolha_uma_senha
+# 1. Banco (a senha precisa ser a mesma do DATABASE_URL)
+export POSTGRES_PASSWORD=ativos3rn_pass
 docker compose up -d
+
+# 2. Schema
+docker compose exec -T postgres psql -U ativos3rn_user -d ativos3rn < database/schema.sql
+
+# 3. Primeiro admin (troque e-mail e senha)
+docker compose exec postgres psql -U ativos3rn_user -d ativos3rn -c \
+  "insert into usuarios (nome, email, senha_hash, role) values ('Admin', 'voce@exemplo.com', crypt('uma_senha_forte', gen_salt('bf')), 'admin');"
+
+# 4. API  →  http://localhost:3001/api
 cd backend
 npm install
-cp .env.example .env   # preencha as variáveis
-npm run db:setup
+cp .env.example .env
 npm run dev
 ```
+
+> Com `ZAPSIGN_MOCK=true` dá para testar os termos sem conta na ZapSign.
+
+## Estrutura
+
+```text
+├── backend/
+│   ├── src/controllers/   Regras de cada recurso
+│   ├── src/routes/        Rotas HTTP
+│   ├── src/middlewares/   Autenticação e perfis
+│   ├── src/services/      Auditoria e ZapSign
+│   └── tests/             Vitest + Supertest
+├── database/              Schema PostgreSQL
+├── frontend/              Cliente da API e guia de integração
+└── docker-compose.yml
+```
+
+---
+
+<div align="center">Feito por <a href="https://github.com/teisheX">Victor Lino</a></div>
