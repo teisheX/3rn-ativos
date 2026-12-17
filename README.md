@@ -28,6 +28,40 @@ Backend em PostgreSQL próprio para o sistema de patrimônio do Grupo 3RN, evolu
 | 🧾 **Auditoria** | Registro de ações e de logins |
 | 📊 **Dashboard** | Indicadores do patrimônio |
 
+## Como funciona, na prática
+
+Um exemplo do começo ao fim: chegou um colaborador novo e ele vai receber um notebook.
+
+1. O **supervisor** faz login e a API devolve um token JWT válido por 8 horas.
+2. Ele cadastra o notebook com patrimônio, número de série, marca e localização.
+3. Cria o **termo de responsabilidade** com os dados do colaborador e os equipamentos entregues.
+4. A API envia o termo para a **ZapSign**, que gera o link de assinatura.
+5. O colaborador assina. A ZapSign avisa a API por **webhook** e o status do termo é atualizado.
+6. As ações ficam registradas na **auditoria**.
+
+## Quem pode o quê
+
+| Ação | Admin | Supervisor | Leitor |
+|:--|:-:|:-:|:-:|
+| Consultar ativos | ✅ | ✅ | ✅ |
+| Cadastrar e editar ativos | ✅ | ✅ | ❌ |
+| Excluir ativos | ✅ | ❌ | ❌ |
+| Criar e listar termos | ✅ | ✅ | ❌ |
+| Gerenciar usuários | ✅ | ❌ | ❌ |
+
+## Modelo de dados
+
+```mermaid
+erDiagram
+    localizacoes ||--o{ itens : contem
+    categorias ||--o{ itens : classifica
+    marcas ||--o{ itens : identifica
+    colaboradores ||--o{ termos_responsabilidade : assina
+    termos_responsabilidade ||--o{ termo_itens : lista
+    itens ||--o{ termo_itens : aparece_em
+    usuarios ||--o{ audit_logs : gera
+```
+
 ## Arquitetura
 
 ```mermaid
