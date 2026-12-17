@@ -2,6 +2,8 @@
 
 # 3RN Ativos
 
+[![CI](https://github.com/teisheX/3rn-ativos/actions/workflows/ci.yml/badge.svg)](https://github.com/teisheX/3rn-ativos/actions/workflows/ci.yml)
+
 **API de gestão patrimonial com termos de responsabilidade assinados digitalmente**
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white)
